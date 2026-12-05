@@ -4,6 +4,7 @@ import Link from "next/link";
 import { LocationSearchForm } from "@/components/location-search-form";
 import { PageShell } from "@/components/page-shell";
 import {
+  getLocationById,
   locationDatasetSummary,
   locationQuerySchema,
   searchLocations,
@@ -72,9 +73,13 @@ export default async function PropertiesPage({
   searchParams,
 }: PropertiesPageProps) {
   const params = await searchParams;
-  const rawQuery = firstValue(params.q).trim();
+  const selectedId = firstValue(params.id);
+  const selected = selectedId ? getLocationById(selectedId) : null;
+  const rawQuery = selected?.name ?? firstValue(params.q).trim();
   const parsedQuery = rawQuery ? locationQuerySchema.safeParse(rawQuery) : null;
-  const results = parsedQuery?.success ? searchLocations(parsedQuery.data) : [];
+  const results = selectedId
+    ? selected ? [selected] : []
+    : parsedQuery?.success ? searchLocations(parsedQuery.data) : [];
 
   return (
     <PageShell>
@@ -105,7 +110,12 @@ export default async function PropertiesPage({
             </span>
           </div>
 
-          {!rawQuery ? (
+          {selectedId && !selected ? (
+            <div className="empty-search" role="alert">
+              <h2>Area record not found</h2>
+              <p>Search again to select a current directory record.</p>
+            </div>
+          ) : !rawQuery ? (
             <div className="search-start-state">
               <h2>Search by the name people use</h2>
               <p>
@@ -141,7 +151,7 @@ export default async function PropertiesPage({
               <div className="results-summary">
                 <div>
                   <p className="eyebrow">Search results</p>
-                  <h2>Best matches for “{parsedQuery?.data}”</h2>
+                  <h2>{selected ? "Selected area" : `Best matches for “${parsedQuery?.data}”`}</h2>
                 </div>
                 <span>{results.length} shown</span>
               </div>
