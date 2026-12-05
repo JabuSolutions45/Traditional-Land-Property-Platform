@@ -5,7 +5,6 @@ import {
   type KeyboardEvent,
   useEffect,
   useId,
-  useRef,
   useState,
 } from "react";
 
@@ -31,7 +30,7 @@ function isSuggestion(value: unknown): value is LocationSuggestion {
     typeof suggestion.typeLabel === "string" &&
     typeof suggestion.context === "string" &&
     typeof suggestion.href === "string" &&
-    suggestion.href.startsWith("/properties?q=")
+    suggestion.href === `/properties?id=${encodeURIComponent(suggestion.id)}`
   );
 }
 
@@ -49,8 +48,6 @@ export function LocationSearchForm({
 }: LocationSearchFormProps) {
   const inputId = compact ? "home-location-query" : "location-query";
   const listboxId = useId();
-  const formRef = useRef<HTMLFormElement>(null);
-  const inputRef = useRef<HTMLInputElement>(null);
   const [query, setQuery] = useState(defaultValue);
   const [suggestions, setSuggestions] = useState<LocationSuggestion[]>([]);
   const [activeIndex, setActiveIndex] = useState(-1);
@@ -74,6 +71,7 @@ export function LocationSearchForm({
           return;
         }
         const nextSuggestions = parseSuggestions(await response.json());
+        if (controller.signal.aborted) return;
         setSuggestions(nextSuggestions);
         setActiveIndex(-1);
         setIsOpen(nextSuggestions.length > 0);
@@ -102,10 +100,7 @@ export function LocationSearchForm({
   }
 
   function submitSuggestion(suggestion: LocationSuggestion) {
-    setQuery(suggestion.name);
-    setIsOpen(false);
-    if (inputRef.current) inputRef.current.value = suggestion.name;
-    formRef.current?.requestSubmit();
+    window.location.assign(suggestion.href);
   }
 
   function handleKeyDown(event: KeyboardEvent<HTMLInputElement>) {
@@ -138,7 +133,6 @@ export function LocationSearchForm({
       action="/properties"
       className={compact ? "location-search compact-search" : "location-search"}
       method="get"
-      ref={formRef}
       role="search"
     >
       <label htmlFor={inputId}>Search the national area directory</label>
@@ -162,7 +156,6 @@ export function LocationSearchForm({
             onFocus={() => setIsOpen(suggestions.length > 0)}
             onKeyDown={handleKeyDown}
             placeholder="Village, town, ward or municipality"
-            ref={inputRef}
             required
             role="combobox"
             type="search"
