@@ -39,7 +39,17 @@ describe("LocationSearchForm predictive suggestions", () => {
     expect(screen.getByRole("option")).toHaveTextContent(
       "NgoveMain placeGreater Giyani · Mopani · Limpopo",
     );
-    expect(screen.getByRole("link", { name: /Ngove/ })).toHaveAttribute("href", "/properties?id=place%3Angove");
+    expect(screen.queryByRole("link", { name: /Ngove/ })).not.toBeInTheDocument();
+    fireEvent.keyDown(input, { key: "ArrowDown" });
+    expect(screen.getByRole("option")).toHaveAttribute("aria-selected", "true");
+    expect(input).toHaveAttribute("aria-activedescendant", screen.getByRole("option").id);
+    fireEvent.keyDown(input, { key: "Escape" });
+    expect(screen.queryByRole("listbox")).not.toBeInTheDocument();
+    expect(input).not.toHaveAttribute("aria-activedescendant");
+    fireEvent.keyDown(input, { key: "ArrowDown" });
+    expect(screen.getByRole("listbox")).toBeInTheDocument();
+    fireEvent.blur(input);
+    expect(screen.queryByRole("listbox")).not.toBeInTheDocument();
     expect(fetchMock).toHaveBeenCalledWith(
       "/api/locations/suggestions?q=ng",
       expect.objectContaining({ signal: expect.any(AbortSignal) }),
