@@ -270,22 +270,32 @@ export function searchLocations(
         left.record.name.localeCompare(right.record.name, "en-ZA"),
     )
     .slice(0, Math.min(Math.max(limit, 1), 25))
-    .map(({ record }) => ({
-      id: record.id,
-      kind: record.kind,
-      name: record.name,
-      typeLabel: typeLabel(record.kind, record.level),
-      province: record.province,
-      district: record.district,
-      municipality: record.municipality,
-      parent: record.parent,
-      category: record.category,
-      wardCode2011: record.wardCode2011,
-      wardNumber2011: record.wardNumber2011,
-      landmarks: record.landmarks
-        ? record.landmarks.split(";").map((item) => item.trim())
-        : [],
-      status: record.status,
-      warning: warningFor(record),
-    }));
+    .map(({ record }) => toSearchResult(record));
+}
+
+function toSearchResult(record: (typeof preparedRecords)[number]): LocationSearchResult {
+  return {
+    id: record.id,
+    kind: record.kind,
+    name: record.name,
+    typeLabel: typeLabel(record.kind, record.level),
+    province: record.province,
+    district: record.district,
+    municipality: record.municipality,
+    parent: record.parent,
+    category: record.category,
+    wardCode2011: record.wardCode2011,
+    wardNumber2011: record.wardNumber2011,
+    landmarks: record.landmarks
+      ? record.landmarks.split(";").map((item) => item.trim())
+      : [],
+    status: record.status,
+    warning: warningFor(record),
+  };
+}
+
+export function getLocationById(id: string): LocationSearchResult | null {
+  if (!id || id.length > 256) return null;
+  const record = preparedRecords.find((entry) => entry.id === id);
+  return record ? toSearchResult(record) : null;
 }
