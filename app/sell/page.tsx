@@ -5,6 +5,7 @@ const sellerSteps = [
   "Confirm your mobile number",
   "Choose the property area",
   "Describe the property and local reference",
+  "Optionally describe road access and local authorities",
   "Add photographs and permitted documents",
   "Submit identity information privately",
   "Follow platform and authority review statuses",
@@ -58,6 +59,23 @@ export default function SellPage() {
               </strong>
             </p>
           </aside>
+        </div>
+      </section>
+      <section className="section">
+        <div className="shell narrow">
+          <h2>Optional information for buyers</h2>
+          <p>
+            When listings become available, sellers may describe the road
+            surface, vehicle access and seasonal conditions. They may also
+            identify a traditional authority, municipality, both or another
+            authority, including public official names if known.
+          </p>
+          <p>
+            These details are optional. Buyers can independently confirm
+            seller-provided information. Naming an authority does not mean it
+            has approved the sale. Do not include private contact details or
+            identity numbers.
+          </p>
         </div>
       </section>
     </PageShell>
