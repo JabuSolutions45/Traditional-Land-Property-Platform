@@ -28,7 +28,7 @@ export function GET(request: Request) {
     name: result.name,
     typeLabel: result.typeLabel,
     context: contextFor(result),
-    href: `/properties?q=${encodeURIComponent(result.name)}`,
+    href: `/properties?id=${encodeURIComponent(result.id)}`,
   }));
 
   return Response.json(
