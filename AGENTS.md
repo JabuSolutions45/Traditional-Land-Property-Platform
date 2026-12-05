@@ -52,3 +52,10 @@ Database migrations must include a clear description. Material architectural dec
 - Stage 2 listings may optionally include seller-reported road access and local authority information (traditional, municipal, both, other or unknown). Omission must never block publication. Public-facing official names may be displayed as seller-provided, not verified or endorsed; do not publish private contact details or identity numbers. No separate routine approval workflow for these optional fields. Allow reporting of incorrect or abusive submissions.
 - Marketing research must test affordability, pricing and consumer patterns; behavioural design must reduce cognitive burden without manipulation.
 - Escalate material expenditure, legal/privacy policy, institutional governance, hosting jurisdiction and production launch decisions. Do not activate payments, real personal-data collection or production infrastructure without approval.
+
+## Evidence-led development and periodic external assessment
+
+- Build nationally, pilot locally, learn from actual usage and prioritise development based on evidence. Essential security, legal and reliability controls remain proactive.
+- External consultants are periodic advisory reviewers at crucial milestones, not internal developers or permanent operations staff. Record their evidence, alternatives, recommendations, impact and internal team responses. Do not claim actual independent review without an independent reviewer.
+- Design privacy-minimising first-party product analytics according to docs/product-intelligence.md. Detect three intentional submitted searches in a rolling five-minute window as a friction signal, not proof of failure. Exclude autocomplete keystrokes, retries and automatic requests. Prioritise repeated unsuccessful queries, unresolved demand, abandonment, task completion and performance.
+- Keep product analytics separate from security logs. Do not enable persistent live behavioural collection before privacy, retention, access and hosting decisions are approved. Use synthetic events for development and acceptance tests.
