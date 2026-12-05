@@ -5,6 +5,7 @@ import {
   type KeyboardEvent,
   useEffect,
   useId,
+  useRef,
   useState,
 } from "react";
 
@@ -48,6 +49,8 @@ export function LocationSearchForm({
 }: LocationSearchFormProps) {
   const inputId = compact ? "home-location-query" : "location-query";
   const listboxId = useId();
+  const inputRef = useRef<HTMLInputElement>(null);
+  const focused = useRef(false);
   const [query, setQuery] = useState(defaultValue);
   const [suggestions, setSuggestions] = useState<LocationSuggestion[]>([]);
   const [activeIndex, setActiveIndex] = useState(-1);
@@ -66,6 +69,7 @@ export function LocationSearchForm({
           `/api/locations/suggestions?q=${encodeURIComponent(trimmedQuery)}`,
           { signal: controller.signal },
         );
+        if (controller.signal.aborted) return;
         if (!response.ok) {
           setSuggestions([]);
           return;
@@ -74,9 +78,9 @@ export function LocationSearchForm({
         if (controller.signal.aborted) return;
         setSuggestions(nextSuggestions);
         setActiveIndex(-1);
-        setIsOpen(nextSuggestions.length > 0);
+        setIsOpen(focused.current && nextSuggestions.length > 0);
       } catch (error) {
-        if (!(error instanceof DOMException && error.name === "AbortError")) {
+        if (!controller.signal.aborted && !(error instanceof DOMException && error.name === "AbortError")) {
           setSuggestions([]);
         }
       } finally {
@@ -91,6 +95,7 @@ export function LocationSearchForm({
   }, [query]);
 
   function handleChange(event: ChangeEvent<HTMLInputElement>) {
+    focused.current = true;
     const nextQuery = event.target.value;
     setQuery(nextQuery);
     setSuggestions([]);
@@ -118,13 +123,14 @@ export function LocationSearchForm({
       setActiveIndex((current) =>
         current <= 0 ? suggestions.length - 1 : current - 1,
       );
-    } else if (event.key === "Enter" && activeIndex >= 0) {
+    } else if (event.key === "Enter" && isOpen && activeIndex >= 0) {
       event.preventDefault();
       const suggestion = suggestions[activeIndex];
       if (suggestion) submitSuggestion(suggestion);
     } else if (event.key === "Escape") {
       setIsOpen(false);
       setActiveIndex(-1);
+      inputRef.current?.focus();
     }
   }
 
@@ -140,12 +146,12 @@ export function LocationSearchForm({
         <div className="search-controls">
           <input
             aria-activedescendant={
-              activeIndex >= 0
+              isOpen && activeIndex >= 0
                 ? `${listboxId}-option-${activeIndex}`
                 : undefined
             }
             aria-autocomplete="list"
-            aria-controls={listboxId}
+            aria-controls={isOpen ? listboxId : undefined}
             aria-expanded={isOpen}
             autoComplete="off"
             id={inputId}
@@ -153,9 +159,18 @@ export function LocationSearchForm({
             minLength={2}
             name="q"
             onChange={handleChange}
-            onFocus={() => setIsOpen(suggestions.length > 0)}
+            onFocus={() => {
+              focused.current = true;
+              setIsOpen(suggestions.length > 0);
+            }}
+            onBlur={() => {
+              focused.current = false;
+              setIsOpen(false);
+              setActiveIndex(-1);
+            }}
             onKeyDown={handleKeyDown}
             placeholder="Village, town, ward or municipality"
+            ref={inputRef}
             required
             role="combobox"
             type="search"
@@ -180,14 +195,16 @@ export function LocationSearchForm({
                 id={`${listboxId}-option-${index}`}
                 key={suggestion.id}
                 role="option"
+                onPointerDown={(event) => event.preventDefault()}
+                onClick={() => submitSuggestion(suggestion)}
               >
-                <a href={suggestion.href}>
+                <div className="suggestion-content">
                   <strong>{suggestion.name}</strong>
                   <span>{suggestion.typeLabel}</span>
                   {suggestion.context ? (
                     <small>{suggestion.context}</small>
                   ) : null}
-                </a>
+                </div>
               </li>
             ))}
           </ul>
