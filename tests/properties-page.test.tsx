@@ -1,6 +1,7 @@
 import { cleanup, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 
+import { searchLocations } from "@/lib/locations/search";
 import PropertiesPage from "@/app/properties/page";
 
 afterEach(cleanup);
@@ -21,6 +22,21 @@ describe("PropertiesPage", () => {
     expect(
       screen.getAllByText(/historical Census 2011 geography/i).length,
     ).toBeGreaterThan(0);
+  });
+
+  it("shows exactly the selected source record", async () => {
+    const match = searchLocations("Nkuzana").find((item) => item.name === "Nkuzana");
+    expect(match).toBeDefined();
+    render(await PropertiesPage({ searchParams: Promise.resolve({ id: match!.id, q: "Giyani" }) }));
+    expect(screen.getByRole("heading", { name: "Selected area" })).toBeInTheDocument();
+    expect(screen.getByText(`Source record: ${match!.id}`)).toBeInTheDocument();
+    expect(screen.getAllByText(/Source record:/)).toHaveLength(1);
+  });
+
+  it("rejects an unknown source identifier without guessing", async () => {
+    render(await PropertiesPage({ searchParams: Promise.resolve({ id: "missing-record", q: "Giyani" }) }));
+    expect(screen.getByRole("heading", { name: "Area record not found" })).toBeInTheDocument();
+    expect(screen.queryByText(/Source record:/)).not.toBeInTheDocument();
   });
 
   it("does not guess a ward for a known data gap", async () => {
