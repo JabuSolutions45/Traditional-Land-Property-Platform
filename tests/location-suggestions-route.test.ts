@@ -9,6 +9,7 @@ describe("location suggestion API", () => {
     );
     const body = (await response.json()) as {
       suggestions: Array<{
+        id: string;
         name: string;
         context: string;
         href: string;
@@ -21,7 +22,9 @@ describe("location suggestion API", () => {
     expect(body.suggestions.some((item) => /ngove/i.test(item.name))).toBe(
       true,
     );
-    expect(body.suggestions[0]?.href).toMatch(/^\/properties\?q=/);
+    for (const item of body.suggestions) {
+      expect(item.href).toBe(`/properties?id=${encodeURIComponent(item.id)}`);
+    }
   });
 
   it("rejects short and oversized queries", async () => {
