@@ -244,13 +244,14 @@ h3 {
   list-style: none;
 }
 .location-suggestions li {
+  cursor: pointer;
   border-radius: 0.45rem;
 }
 .location-suggestions li.active,
 .location-suggestions li:hover {
   background: #edf6f2;
 }
-.location-suggestions a {
+.location-suggestions .suggestion-content {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   gap: 0.1rem 0.8rem;
@@ -272,7 +273,7 @@ h3 {
   color: var(--muted);
   font-size: 0.78rem;
 }
-.location-suggestions a:focus-visible {
+.location-suggestions li.active {
   outline: 3px solid var(--gold);
   outline-offset: -2px;
 }
@@ -803,7 +804,7 @@ h3 {
   .search-controls .button {
     width: 100%;
   }
-  .location-suggestions a {
+  .location-suggestions .suggestion-content {
     grid-template-columns: 1fr;
   }
   .location-suggestions span {
