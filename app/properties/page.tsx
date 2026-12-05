@@ -31,7 +31,7 @@ function contextParts(result: LocationSearchResult): string[] {
     .filter((value, index, values) => values.indexOf(value) === index);
 }
 
-function SearchResult({ result }: { result: LocationSearchResult }) {
+function SearchResult({ result, selected }: { result: LocationSearchResult; selected: boolean }) {
   const context = contextParts(result);
   return (
     <li
@@ -44,7 +44,7 @@ function SearchResult({ result }: { result: LocationSearchResult }) {
       <div className="result-heading">
         <div>
           <span className="result-type">{result.typeLabel}</span>
-          <h2>{result.name}</h2>
+          <h2>{selected ? result.name : <Link href={`/properties?id=${encodeURIComponent(result.id)}`}>{result.name}</Link>}</h2>
         </div>
         {result.wardNumber2011 ? (
           <span className="ward-chip">2011 ward {result.wardNumber2011}</span>
@@ -157,7 +157,7 @@ export default async function PropertiesPage({
               </div>
               <ul className="location-results">
                 {results.map((result) => (
-                  <SearchResult key={result.id} result={result} />
+                  <SearchResult key={result.id} result={result} selected={Boolean(selected)} />
                 ))}
               </ul>
             </>
