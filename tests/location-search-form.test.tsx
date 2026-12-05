@@ -18,7 +18,7 @@ describe("LocationSearchForm predictive suggestions", () => {
               name: "Ngove",
               typeLabel: "Main place",
               context: "Greater Giyani · Mopani · Limpopo",
-              href: "/properties?q=Ngove",
+              href: "/properties?id=place%3Angove",
             },
           ],
         }),
@@ -39,6 +39,7 @@ describe("LocationSearchForm predictive suggestions", () => {
     expect(screen.getByRole("option")).toHaveTextContent(
       "NgoveMain placeGreater Giyani · Mopani · Limpopo",
     );
+    expect(screen.getByRole("link", { name: /Ngove/ })).toHaveAttribute("href", "/properties?id=place%3Angove");
     expect(fetchMock).toHaveBeenCalledWith(
       "/api/locations/suggestions?q=ng",
       expect.objectContaining({ signal: expect.any(AbortSignal) }),
