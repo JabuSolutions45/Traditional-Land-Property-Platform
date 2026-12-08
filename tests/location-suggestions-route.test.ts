@@ -1,12 +1,20 @@
 import { describe, expect, it } from "vitest";
 
-import { GET } from "@/app/api/locations/suggestions/route";
+import { POST } from "@/app/api/locations/suggestions/route";
+
+function suggest(query: string) {
+  return POST(
+    new Request("https://umeli.test/api/locations/suggestions", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ query }),
+    }),
+  );
+}
 
 describe("location suggestion API", () => {
   it("returns a small sourced suggestion list", async () => {
-    const response = GET(
-      new Request("https://umeli.test/api/locations/suggestions?q=ngov"),
-    );
+    const response = await suggest("ngov");
     const body = (await response.json()) as {
       suggestions: Array<{
         id: string;
@@ -17,6 +25,7 @@ describe("location suggestion API", () => {
     };
 
     expect(response.status).toBe(200);
+    expect(response.headers.get("Cache-Control")).toBe("no-store");
     expect(body.suggestions.length).toBeGreaterThan(0);
     expect(body.suggestions.length).toBeLessThanOrEqual(8);
     expect(body.suggestions.some((item) => /ngove/i.test(item.name))).toBe(
@@ -28,14 +37,8 @@ describe("location suggestion API", () => {
   });
 
   it("rejects short and oversized queries", async () => {
-    const shortResponse = GET(
-      new Request("https://umeli.test/api/locations/suggestions?q=n"),
-    );
-    const longResponse = GET(
-      new Request(
-        `https://umeli.test/api/locations/suggestions?q=${"x".repeat(81)}`,
-      ),
-    );
+    const shortResponse = await suggest("n");
+    const longResponse = await suggest("x".repeat(81));
 
     expect(shortResponse.status).toBe(400);
     expect(longResponse.status).toBe(400);

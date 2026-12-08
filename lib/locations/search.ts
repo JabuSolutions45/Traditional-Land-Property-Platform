@@ -190,19 +190,32 @@ const preparedRecords = rows.map((row) => {
     landmarks,
     status,
     context,
+    areaKey: JSON.stringify(
+      [normalizedName || name, province, municipality].map((value) =>
+        normalize(value ?? ""),
+      ),
+    ),
   };
 });
 
-const sourcedPlaceNames = new Set(
+const sourcedPlaceKeys = new Set(
   preparedRecords
     .filter((record) => record.kind === "place")
-    .map((record) => record.normalizedName),
+    .map((record) => record.areaKey),
 );
 
-const currentSourceGapNames = new Set(
+const currentSourceGapKeys = new Set(
   preparedRecords
     .filter((record) => record.kind === "data_gap")
-    .map((record) => record.normalizedName),
+    .map((record) => record.areaKey),
+);
+
+const searchableRecords = preparedRecords.filter(
+  (record) =>
+    record.kind !== "data_gap" || !sourcedPlaceKeys.has(record.areaKey),
+);
+const historicalWards = preparedRecords.filter(
+  (record) => record.kind === "ward",
 );
 
 function scoreRecord(
@@ -238,7 +251,7 @@ function warningFor(record: (typeof preparedRecords)[number]): string | null {
   if (record.kind === "traditional_authority") {
     return "Published baseline only. Current office-holder and jurisdiction links still require confirmation.";
   }
-  if (currentSourceGapNames.has(record.normalizedName)) {
+  if (record.kind === "place" && currentSourceGapKeys.has(record.areaKey)) {
     return "Historical Census 2011 geography. A current-source reconciliation is still open; confirm the present ward and boundaries before relying on this result.";
   }
   if (record.kind === "ward" || record.status === "historical_baseline") {
@@ -256,12 +269,27 @@ export function searchLocations(
   const query = normalize(parsed.data);
   if (query.length < 2) return [];
 
-  return preparedRecords
-    .filter(
-      (record) =>
-        record.kind !== "data_gap" ||
-        !sourcedPlaceNames.has(record.normalizedName),
-    )
+  const resultLimit = Math.min(Math.max(limit, 1), 25);
+  const wardMatch = /\bward ?(\d+)\b/.exec(query);
+  if (wardMatch) {
+    const wardNumber = Number(wardMatch[1]);
+    const areaTokens = query
+      .replace(wardMatch[0], " ")
+      .split(" ")
+      .filter(Boolean);
+    return historicalWards
+      .filter((record) => {
+        if (record.wardNumber2011 !== wardNumber) return false;
+        const geography = normalize(
+          [record.municipality, record.district, record.province].join(" "),
+        ).split(" ");
+        return areaTokens.every((token) => geography.includes(token));
+      })
+      .slice(0, resultLimit)
+      .map(toSearchResult);
+  }
+
+  return searchableRecords
     .map((record) => ({ record, score: scoreRecord(record, query) }))
     .filter(({ score }) => score > 0)
     .sort(
@@ -269,11 +297,13 @@ export function searchLocations(
         right.score - left.score ||
         left.record.name.localeCompare(right.record.name, "en-ZA"),
     )
-    .slice(0, Math.min(Math.max(limit, 1), 25))
+    .slice(0, resultLimit)
     .map(({ record }) => toSearchResult(record));
 }
 
-function toSearchResult(record: (typeof preparedRecords)[number]): LocationSearchResult {
+function toSearchResult(
+  record: (typeof preparedRecords)[number],
+): LocationSearchResult {
   return {
     id: record.id,
     kind: record.kind,

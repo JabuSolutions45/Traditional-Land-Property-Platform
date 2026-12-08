@@ -11,12 +11,12 @@ const steps = [
   [
     "2",
     "Read the record",
-    "See what information was supplied, what was checked and what is still pending.",
+    "See the area’s source, historical ward and any known gaps.",
   ],
   [
     "3",
-    "Speak safely",
-    "Send interest through Umeli before personal contact details are shared.",
+    "Understand the limits",
+    "Read how to interpret historical records and recognise information that still needs confirmation.",
   ],
 ] as const;
 
@@ -29,15 +29,15 @@ export default function Home() {
             <p className="eyebrow">South African customary-land property</p>
             <h1 id="page-title">Find the place. Understand the process.</h1>
             <p className="intro">
-              Umeli is a simple property-information service designed around
-              villages, communities and the authorities that serve them.
+              Explore the area directory and learn how the planned Umeli pilot
+              will work. Listings and enquiries are not open yet.
             </p>
             <div className="hero-actions">
               <Link className="button button-primary" href="/properties">
-                Find property
+                Find an area
               </Link>
               <Link className="button button-light" href="/sell">
-                Sell a property
+                Learn about selling
               </Link>
             </div>
             <p className="pilot-note">
@@ -65,7 +65,9 @@ export default function Home() {
         <div className="shell trust-grid">
           <p>
             <strong>Clear location context</strong>
-            <span>Village, ward, municipality and authority links</span>
+            <span>
+              Places, historical wards and published authority records
+            </span>
           </p>
           <p>
             <strong>Descriptive checks</strong>
@@ -87,7 +89,7 @@ export default function Home() {
               <span className="choice-icon" aria-hidden="true">
                 ⌕
               </span>
-              <h3>Find a property</h3>
+              <h3>Find an area</h3>
               <p>
                 Browse by the place names people use, with enough context to
                 distinguish similar areas.

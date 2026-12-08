@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import {
   locationDatasetSummary,
+  getLocationById,
   searchLocations,
 } from "@/lib/locations/search";
 
@@ -43,6 +44,29 @@ describe("national location search", () => {
     const results = searchLocations("Malamulel");
 
     expect(results.some((result) => result.name === "Malamulele")).toBe(true);
+  });
+
+  it.each(["Ward 11 Giyani", "Giyani Ward 11", "Ward 11 Greater Giyani"])(
+    "matches the exact historical ward for %s",
+    (query) => {
+      const results = searchLocations(query);
+      expect(results.map((result) => result.wardCode2011)).toEqual([
+        "93301011",
+      ]);
+    },
+  );
+
+  it("does not substitute other wards for an unmatched number or area", () => {
+    expect(searchLocations("Ward 99 Greater Giyani")).toEqual([]);
+    expect(searchLocations("Ward 11 Unknown Municipality")).toEqual([]);
+  });
+
+  it("limits named reconciliation warnings to the matching municipality and province", () => {
+    const limpopo = getLocationById("stats-sa-2011:main-place:960029");
+    const freeState = getLocationById("stats-sa-2011:sub-place:470002003");
+    expect(limpopo?.warning).toMatch(/reconciliation is still open/i);
+    expect(freeState?.warning).toMatch(/historical Census 2011/i);
+    expect(freeState?.warning).not.toMatch(/reconciliation is still open/i);
   });
 
   it("rejects unusably short or oversized queries", () => {

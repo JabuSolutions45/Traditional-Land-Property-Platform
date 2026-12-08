@@ -1,7 +1,7 @@
 import Link from "next/link";
 
 const navigation = [
-  ["Find property", "/properties"],
+  ["Find an area", "/properties"],
   ["Sell", "/sell"],
   ["How it works", "/how-it-works"],
   ["About", "/about"],
@@ -25,7 +25,7 @@ export function SiteHeader() {
           ))}
         </nav>
         <Link className="header-action" href="/account">
-          Sign in
+          Pilot registration
         </Link>
       </div>
     </header>

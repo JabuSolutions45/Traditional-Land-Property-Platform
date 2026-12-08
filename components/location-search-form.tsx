@@ -49,26 +49,27 @@ export function LocationSearchForm({
 }: LocationSearchFormProps) {
   const inputId = compact ? "home-location-query" : "location-query";
   const listboxId = useId();
-  const inputRef = useRef<HTMLInputElement>(null);
-  const focused = useRef(false);
-  const [query, setQuery] = useState(defaultValue);
+  const showSuggestions = useRef(false);
+  const [editedQuery, setEditedQuery] = useState<string | null>(null);
+  const query = editedQuery ?? defaultValue;
+  const suggestionQuery = editedQuery?.trim() ?? "";
   const [suggestions, setSuggestions] = useState<LocationSuggestion[]>([]);
   const [activeIndex, setActiveIndex] = useState(-1);
   const [isOpen, setIsOpen] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
 
   useEffect(() => {
-    const trimmedQuery = query.trim();
-    if (trimmedQuery.length < 2) return;
+    if (suggestionQuery.length < 2) return;
 
     const controller = new AbortController();
     const timer = window.setTimeout(async () => {
-      setIsLoading(true);
       try {
-        const response = await fetch(
-          `/api/locations/suggestions?q=${encodeURIComponent(trimmedQuery)}`,
-          { signal: controller.signal },
-        );
+        const response = await fetch("/api/locations/suggestions", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ query: suggestionQuery }),
+          signal: controller.signal,
+        });
         if (controller.signal.aborted) return;
         if (!response.ok) {
           setSuggestions([]);
@@ -78,9 +79,12 @@ export function LocationSearchForm({
         if (controller.signal.aborted) return;
         setSuggestions(nextSuggestions);
         setActiveIndex(-1);
-        setIsOpen(focused.current && nextSuggestions.length > 0);
+        setIsOpen(showSuggestions.current && nextSuggestions.length > 0);
       } catch (error) {
-        if (!controller.signal.aborted && !(error instanceof DOMException && error.name === "AbortError")) {
+        if (
+          !controller.signal.aborted &&
+          !(error instanceof DOMException && error.name === "AbortError")
+        ) {
           setSuggestions([]);
         }
       } finally {
@@ -92,12 +96,24 @@ export function LocationSearchForm({
       window.clearTimeout(timer);
       controller.abort();
     };
-  }, [query]);
+  }, [suggestionQuery]);
+
+  useEffect(() => {
+    if (isOpen && activeIndex >= 0) {
+      document
+        .getElementById(`${listboxId}-option-${activeIndex}`)
+        ?.scrollIntoView?.({ block: "nearest" });
+    }
+  }, [activeIndex, isOpen, listboxId]);
 
   function handleChange(event: ChangeEvent<HTMLInputElement>) {
-    focused.current = true;
     const nextQuery = event.target.value;
-    setQuery(nextQuery);
+    showSuggestions.current = true;
+    setEditedQuery(nextQuery);
+    if (nextQuery.trim() === suggestionQuery) {
+      setIsOpen(suggestions.length > 0);
+      return;
+    }
     setSuggestions([]);
     setActiveIndex(-1);
     setIsOpen(false);
@@ -109,6 +125,14 @@ export function LocationSearchForm({
   }
 
   function handleKeyDown(event: KeyboardEvent<HTMLInputElement>) {
+    if (event.key === "Escape") {
+      if (isOpen || isLoading) event.preventDefault();
+      showSuggestions.current = false;
+      setIsOpen(false);
+      setActiveIndex(-1);
+      return;
+    }
+
     if (suggestions.length === 0) return;
 
     if (event.key === "ArrowDown") {
@@ -127,10 +151,6 @@ export function LocationSearchForm({
       event.preventDefault();
       const suggestion = suggestions[activeIndex];
       if (suggestion) submitSuggestion(suggestion);
-    } else if (event.key === "Escape") {
-      setIsOpen(false);
-      setActiveIndex(-1);
-      inputRef.current?.focus();
     }
   }
 
@@ -151,6 +171,7 @@ export function LocationSearchForm({
                 : undefined
             }
             aria-autocomplete="list"
+            aria-describedby={`${inputId}-help`}
             aria-controls={isOpen ? listboxId : undefined}
             aria-expanded={isOpen}
             autoComplete="off"
@@ -160,17 +181,16 @@ export function LocationSearchForm({
             name="q"
             onChange={handleChange}
             onFocus={() => {
-              focused.current = true;
+              showSuggestions.current = true;
               setIsOpen(suggestions.length > 0);
             }}
             onBlur={() => {
-              focused.current = false;
+              showSuggestions.current = false;
               setIsOpen(false);
               setActiveIndex(-1);
             }}
             onKeyDown={handleKeyDown}
             placeholder="Village, town, ward or municipality"
-            ref={inputRef}
             required
             role="combobox"
             type="search"
@@ -210,10 +230,10 @@ export function LocationSearchForm({
           </ul>
         ) : null}
       </div>
-      <p aria-live="polite" className="search-help">
+      <p aria-live="polite" className="search-help" id={`${inputId}-help`}>
         {isLoading
           ? "Finding matching areas…"
-          : "Start typing for suggestions, or try Giyani, Homu, Mhinga, Nkuzana or Diepsloot."}
+          : "Use public area names only. Try Giyani, Homu, Mhinga, Nkuzana or Diepsloot."}
       </p>
     </form>
   );

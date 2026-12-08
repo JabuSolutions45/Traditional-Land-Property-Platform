@@ -23,7 +23,7 @@ export default function SellPage() {
             supplied and the reviews completed.
           </p>
           <Link className="button button-primary" href="/account">
-            Register for the pilot
+            How pilot registration will work
           </Link>
         </div>
       </section>

@@ -23,7 +23,7 @@ describe("Home", () => {
     render(<Home />);
 
     expect(
-      screen.getByRole("heading", { name: "Find a property" }),
+      screen.getByRole("heading", { name: "Find an area" }),
     ).toBeInTheDocument();
     expect(
       screen.getByRole("heading", { name: "Sell a property" }),

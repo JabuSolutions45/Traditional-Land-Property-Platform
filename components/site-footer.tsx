@@ -10,9 +10,9 @@ export function SiteFooter() {
         </div>
         <div>
           <p className="footer-heading">Get started</p>
-          <Link href="/properties">Find property</Link>
+          <Link href="/properties">Find an area</Link>
           <Link href="/sell">Sell a property</Link>
-          <Link href="/account">Register or sign in</Link>
+          <Link href="/account">Pilot registration</Link>
         </div>
         <div>
           <p className="footer-heading">Learn</p>

@@ -5,7 +5,7 @@ export default function AccountPage() {
     <PageShell>
       <section className="page-hero">
         <div className="shell narrow">
-          <p className="eyebrow">Register or sign in</p>
+          <p className="eyebrow">Pilot registration</p>
           <h1>Mobile-first access is coming with the pilot</h1>
           <p>
             You will use a mobile number and a one-time SMS code. An email

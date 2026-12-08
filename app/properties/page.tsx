@@ -92,7 +92,7 @@ export default async function PropertiesPage({
             and sourced traditional-authority records. Similar names include
             geographic context.
           </p>
-          <LocationSearchForm defaultValue={rawQuery} />
+          <LocationSearchForm key={rawQuery} defaultValue={rawQuery} />
         </div>
       </section>
 
