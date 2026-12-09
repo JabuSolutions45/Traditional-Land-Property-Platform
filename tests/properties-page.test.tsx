@@ -39,6 +39,19 @@ describe("PropertiesPage", () => {
     expect(screen.queryByText(/Source record:/)).not.toBeInTheDocument();
   });
 
+  it("explains when the selected historical place has no ward", async () => {
+    render(
+      await PropertiesPage({
+        searchParams: Promise.resolve({ id: "stats-sa-2011:main-place:961012" }),
+      }),
+    );
+    expect(screen.getByRole("heading", { name: "Mamaila" })).toBeInTheDocument();
+    expect(
+      screen.getByText("Historical ward unavailable in this 2011 record."),
+    ).toBeInTheDocument();
+    expect(screen.queryByText(/^2011 ward \d+$/i)).not.toBeInTheDocument();
+  });
+
   it("does not guess a ward for a known data gap", async () => {
     render(
       await PropertiesPage({

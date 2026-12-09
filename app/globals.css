@@ -389,6 +389,9 @@ h3 {
 .gold-card {
   background: #eed493;
 }
+.gold-card p {
+  color: var(--ink);
+}
 .cream-card {
   background: var(--cream);
 }
@@ -621,7 +624,7 @@ h3 {
   background: #fff9eb;
 }
 .result-source {
-  color: #77827e;
+  color: var(--muted);
   overflow-wrap: anywhere;
 }
 .empty-help {

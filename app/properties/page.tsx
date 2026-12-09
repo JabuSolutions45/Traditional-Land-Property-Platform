@@ -53,6 +53,11 @@ function SearchResult({ result, selected }: { result: LocationSearchResult; sele
       {context.length > 0 ? (
         <p className="result-context">{context.join(" · ")}</p>
       ) : null}
+      {result.kind === "place" && result.wardNumber2011 === null ? (
+        <p className="result-context">
+          Historical ward unavailable in this 2011 record.
+        </p>
+      ) : null}
       {result.landmarks.length > 0 ? (
         <p className="landmark-note">
           <strong>Recognition markers:</strong>{" "}
