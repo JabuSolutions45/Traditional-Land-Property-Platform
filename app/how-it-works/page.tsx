@@ -1,8 +1,6 @@
 import { PageShell } from "@/components/page-shell";
 
 const checks = [
-  "Mobile number confirmed",
-  "Identity information submitted",
   "Property location supplied",
   "Supporting document reviewed",
   "Community confirmation received",
@@ -18,9 +16,7 @@ export default function HowPage() {
           <p className="eyebrow">How it works</p>
           <h1>Show exactly what was checked</h1>
           <p>
-            One vague “verified” label can mislead people. Umeli will record
-            each check, who performed it, when it happened and what it does not
-            prove.
+            Umeli will keep review records internally. Listing agents will not receive identity verification badges. Buyers and tenants must conduct their own due diligence.
           </p>
         </div>
       </section>
@@ -28,10 +24,10 @@ export default function HowPage() {
         <div className="shell content-grid">
           <div>
             <p className="eyebrow">Descriptive statuses</p>
-            <h2>Clear words, backed by records</h2>
+            <h2>Examples of planned internal review records</h2>
             <div className="badge-list">
               {checks.map((item) => (
-                <span key={item}>✓ {item}</span>
+                <span key={item}>{item}</span>
               ))}
             </div>
           </div>
