@@ -28,17 +28,15 @@ export default function HelpPage() {
             </p>
           </article>
           <article>
-            <h2>A badge says “Traditional Authority Confirmed”</h2>
+            <h2>Does a listing mean Umeli has checked the seller?</h2>
             <p>
-              Open the badge explanation. It must state what was confirmed, by
-              whom, when and what the confirmation does not prove.
+              No. Umeli does not certify identity, ownership, land rights or authority to advertise. Conduct your own due diligence before agreeing or paying.
             </p>
           </article>
           <article>
             <h2>I am being pressured or harassed</h2>
             <p>
-              Do not share personal details. Buyer enquiries will remain in the
-              platform until contact-release rules allow otherwise.
+              Do not share unnecessary personal details. When listings open, the contact listing agent action will reveal the consenting agent’s telephone number. Report suspicious or abusive listings.
             </p>
           </article>
         </div>
