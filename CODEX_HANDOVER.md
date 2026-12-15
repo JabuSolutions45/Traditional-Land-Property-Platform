@@ -31,3 +31,7 @@ review site must not present those explanatory journeys as active services.
 ## Deferred decisions
 
 Final name, identity and SMS providers, map provider, hosting region, retention periods, public location precision, authority onboarding evidence, delegation rules, legal notices, disputes, payments, fees, languages and pilot authorities remain product-owner decisions.
+
+## Owner decisions — 15 December 2026
+
+See [Stage 2 listing requirements](docs/listing-requirements.md) for the approved private identity-document, contact disclosure and optional local-area design. The seller and help pages reflect these requirements. No public identity certification or identity verification badge is permitted. The current review prototype remains read-only; functional listings, uploads and contact disclosure require the separate security-sensitive implementation phase and release gates.
