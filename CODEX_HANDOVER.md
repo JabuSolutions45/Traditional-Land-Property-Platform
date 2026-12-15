@@ -10,7 +10,16 @@ Umeli is intended to record property-listing, identity-information, community-re
 
 ## Current task boundary
 
-The national Excel location master is preserved as the first data-foundation deliverable. The project owner has now authorised a Phase 0 application foundation. Authentication, listings, identity checks, approval workflows, payments and production database work remain deferred.
+The national Excel location master is preserved as the first data-foundation
+deliverable. Phase 0 is complete. The review application now includes a genuine
+server-side national location search generated from the workbook. The search is
+read-only, includes bounded predictive suggestions after two letters, and is
+temporary until an approved Supabase region and production database are
+configured.
+
+Authentication, listings, identity checks, approval workflows, payments and
+production database work remain separate security-sensitive phases. The public
+review site must not present those explanatory journeys as active services.
 
 ## Non-negotiable controls
 
@@ -22,3 +31,7 @@ The national Excel location master is preserved as the first data-foundation del
 ## Deferred decisions
 
 Final name, identity and SMS providers, map provider, hosting region, retention periods, public location precision, authority onboarding evidence, delegation rules, legal notices, disputes, payments, fees, languages and pilot authorities remain product-owner decisions.
+
+## Owner decisions — 15 December 2026
+
+See [Stage 2 listing requirements](docs/listing-requirements.md) for the approved private identity-document, contact disclosure and optional local-area design. The seller and help pages reflect these requirements. No public identity certification or identity verification badge is permitted. The current review prototype remains read-only; functional listings, uploads and contact disclosure require the separate security-sensitive implementation phase and release gates.
